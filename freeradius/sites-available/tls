@@ -1,0 +1,86 @@
+######################################################################
+#
+#  RADIUS over TLS (radsec)
+#
+#  When a new client connects, the various TLS parameters for the
+#  connection are available as dynamic expansions, e.g.
+#
+#       %{listen:TLS-Client-Cert-Common-Name}
+#
+#  Along with other TLS-Client-Cert-... attributes.
+#  These expansions will only exist if the relevant fields
+#  are in the client certificate.  Read the debug output to see
+#  which fields are available.  Look for output like the following:
+#
+# (0) TLS - Creating attributes from certificate OIDs
+# (0)   TLS-Client-Cert-Subject-Alt-Name-Dns := "one.example.org"
+# (0)   TLS-Client-Cert-Subject-Alt-Name-Dns := "two.example.org"
+# ...
+#
+#  It is also possible to distinguish between connections which have
+#  TLS enables, and ones which do not.  The expansion:
+#
+#       %{listen:tls}
+#
+#  Will return "yes" if the connection has TLS enabled.  It will
+#  return "no" if TLS is not enabled for a particular listen section.
+#
+#  A number of TLS-Client-Cert-.. attributes holds X509v3 extensions
+#  data, attributes named the way OpenSSL names them. It is possible
+#  to extract data for an extension not known to OpenSSL by defining
+#  a custom string attribute which contains extension OID in it's
+#  name after 'TLS-Client-Cert-' prefix. E.g.:
+#
+#  ATTRIBUTE    TLS-Client-Cert-1.3.6.1.4.1.311.21.7    3002    string
+#
+#  which will yield something simmilar to:
+#
+#   (0) eap_tls: TLS - Creating attributes from certificate OIDs
+#   (0) eap_tls:   TLS-Client-Cert-1.3.6.1.4.1.311.21.7 += "0x302e06"
+#   ...
+#
+######################################################################
+
+listen {
+        ipaddr = *
+        port = 2083
+        type = auth
+        proto = tcp
+
+        clients = radsec
+        virtual_server = default
+        limit {
+
+            max_connections = 16
+
+            lifetime = 10
+
+            idle_timeout = 30
+        }
+
+        tls {
+            private_key_file = "/etc/pki/tls/private/freeradius.local.key"
+            certificate_file = "/etc/pki/tls/certs/freeradius.local.crt"
+            fragment_size = 8192
+            ca_path = "/etc/pki/tls/ca/my_ca.crt"
+            ca_path_reload_interval = 3600
+            cipher_list = "HIGH"
+            cipher_server_preference = no
+            tls_min_version = "1.2"
+            tls_max_version = "1.3"
+            require_client_cert = no
+            cache {
+                    enable = no
+                    lifetime = 24
+                }
+        }
+}
+    
+clients radsec {
+        client 127.0.0.1 {
+                ipaddr = 0.0.0.0/0
+                proto = tls
+                secret = $ENV{SHARED_SECRET}
+        }
+}
+

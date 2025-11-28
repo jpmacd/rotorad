@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block main %}
+
+{% if user.is_authenticated %}
+
+<style>
+    .container {
+        width: 600px;
+        height: auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .profile-window {
+        background-color: #c0c0c0;
+        border: 2px outset #fff;
+        width: 100%;
+        padding: 12px;
+    }
+
+    .profile-header {
+        background: linear-gradient(to right, #000080, #0000cd);
+        color: #fff;
+        padding: 4px 8px;
+        font-weight: bold;
+        border: 2px outset #fff;
+        margin-bottom: 12px;
+        text-align: center;
+    }
+
+    .profile-field {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        padding: 4px;
+    }
+
+    .profile-label {
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .profile-value {
+        font-size: 16px;
+        background-color: #fff;
+        padding: 4px 6px;
+        border: 2px inset #fff;
+        width: 100%;
+        max-width: 250px;
+    }
+
+    .copy-button {
+        padding: 4px 6px;
+        border: 2px outset #fff;
+        background-color: #c0c0c0;
+        cursor: pointer;
+        margin-left: 5px;
+    }
+
+    .copy-button:active {
+        border: 2px inset #fff;
+    }
+</style>
+
+<div class="container">
+    <h4>Last Rotation (UTC): {{last_rotation}} </h4>
+    <div class="profile-window">
+        <div class="profile-header">Profile</div>
+
+        <div class="profile-field">
+            <div class="profile-label">Username:</div>
+            <input id="username" type="text" value="{{ user.username }}" readonly class="profile-value">
+            <button onclick="copyToClipboard('username')" class="copy-button">📋</button>
+        </div>
+
+        <div class="profile-field">
+            <div class="profile-label">Password:</div>
+            <input id="password" type="text" value="{{ password }}" readonly class="profile-value">
+            <button onclick="copyToClipboard('password')" class="copy-button">📋</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyToClipboard(elementId) {
+        var copyText = document.getElementById(elementId);
+        copyText.select();
+        copyText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(copyText.value);
+    }
+</script>
+{% endif %}
+{% endblock %}

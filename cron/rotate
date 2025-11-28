@@ -1,0 +1,1 @@
+*/2 * * * * /usr/local/bin/python /app/manage.py rotate_passwords >> /var/log/rotorad/rotate_passwords.log 2>&1

@@ -1,0 +1,48 @@
+server default {
+    listen {
+            ipaddr = *
+            port = 1812
+            type = auth
+            proto = udp
+    }
+
+    authorize {
+
+        sql
+
+        if (&request:CHAP-Password) {
+            update control {
+                Auth-Type := CHAP
+            }
+        } 
+
+        elsif (&request:MS-CHAP-Challenge) {
+            update control {
+                Auth-Type := MS-CHAP
+            }
+        } 
+        elsif (&request:Cleartext-Password) {
+            update control {
+                Auth-Type := PAP
+            }
+        }
+        else {
+            reject
+        }
+    }
+
+    authenticate {
+        Auth-Type eap {
+            eap
+        }
+        Auth-Type PAP {
+            pap
+        }
+        Auth-Type CHAP {
+            chap
+        }
+        Auth-Type MS-CHAP {
+            mschap
+        }
+    }
+}

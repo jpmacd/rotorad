@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %} rotorad {{ version }}{% endblock %}</title>
+    <link rel="shortcut icon" href="{%  static 'favicon.ico' %}">
+    <style>
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            font-family: "MS Sans Serif", Tahoma, Geneva, sans-serif;
+            background-color: #008080;
+            color: #000;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .banner {
+            width: 500px;
+            padding: 10px;
+            background-color: #c0c0c0;
+            border: 2px outset #fff;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .window {
+            width: 500px;
+            border: 2px outset #fff;
+            background-color: #c0c0c0;
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+            position: relative;
+        }
+
+        .title-bar {
+            background: linear-gradient(to right, #000080, #0000cd);
+            color: #fff;
+            padding: 2px 6px;
+            font-weight: bold;
+            border: 2px outset #fff;
+            user-select: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-button {
+            width: 18px;
+            height: 18px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            line-height: 16px;
+            background-color: #c0c0c0;
+            border: 2px outset #fff;
+            color: #000;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .close-button:hover {
+            border: 2px inset #fff;
+            background-color: #ff0000;
+            color: #fff;
+        }
+
+        .menu-bar {
+            background-color: #c0c0c0;
+            padding: 2px 6px;
+            border-bottom: 2px inset #fff;
+        }
+
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+            padding: 20px;
+        }
+
+        main {
+            width: 100%;
+            text-align: center;
+        }
+
+        footer {
+            background-color: #c0c0c0;
+            text-align: center;
+            padding: 4px;
+            border-top: 2px inset #fff;
+            user-select: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" style="
+            width: 900px; 
+            height: auto; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            position: absolute; 
+            top: 50%; 
+            left: 50%; 
+            transform: translate(-50%, -50%);
+        ">
+        <div class="window" style="width: 100%; height: 500px; display: flex;">
+
+            <div class="title-bar">
+                <span>rotorad {{ version }}</span>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" class="close-button">X</a>
+                {% endif %}
+            </div>
+            <div class="content-wrapper">
+                <main>
+                    {% block main %}{% endblock %}
+                </main>
+            </div>
+            <footer>&copy; 2024 Essential Networks. All rights reserved.</footer>
+        </div>
+    </div>
+</body>
+
+</html>

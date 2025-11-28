@@ -1,0 +1,25 @@
+[project]
+name = "rotorad"
+version = "1.0.0"
+description = "A RADIUS credential rotation sevice."
+authors = [
+    {name = "jpmacd"}
+]
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "psycopg2-binary>=2.9.10", 
+    "python-dotenv>=1.0.1", 
+    "requests>=2.32.3",
+    "Faker==36.1.1",
+    "django-allauth==65.4.1",
+    "django-extensions (>=3.2.3,<4.0.0)",
+    "django (>=5.1.7,<6.0.0)",
+    "gunicorn (>=23.0.0,<24.0.0)",
+]
+
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"

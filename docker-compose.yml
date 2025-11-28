@@ -1,0 +1,88 @@
+services:
+  freeradius:
+    image: localhost:5000/freeradius:latest
+    ports:
+      - "1812:1812/udp"
+      - "1813:1813/udp"
+      - "2083:2083/tcp"
+    depends_on:
+      - postgres
+    secrets:
+      - SHARED_SECRET
+      - DB_HOST
+      - DB_USER
+      - DB_PASSWORD
+      - DB_PORT
+      - DB_NAME
+    networks:
+      - default
+    restart: unless-stopped
+
+  rotorad:
+    image: localhost:5000/rotorad:latest
+    depends_on:
+      - postgres
+    networks:
+      - default
+    volumes:
+      - .env:/app/.env:ro
+    ports:
+      - "8000:8000/tcp"
+
+  postgres:
+    image: postgres:17.4-alpine
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
+      start_period: 30s
+      timeout: 10s
+    secrets:
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_DB
+    environment:
+      POSTGRES_USER_FILE: /run/secrets/POSTGRES_USER
+      POSTGRES_PASSWORD_FILE: /run/secrets/POSTGRES_PASSWORD
+      POSTGRES_DB_FILE: /run/secrets/POSTGRES_DB
+    ports:
+      - "5432:5432/tcp"
+    networks:
+      - default
+    volumes:
+      - ./freeradius/mods-config/sql/main/postgresql/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - ./data/postgres:/var/lib/postgresql
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"
+    command:
+      ["postgres", "-c", "log_statement=all", "-c", "log_destination=stderr"]
+    restart: unless-stopped
+
+secrets:
+  POSTGRES_USER:
+    external: true
+  POSTGRES_PASSWORD:
+    external: true
+  POSTGRES_DB:
+    external: true
+  DB_USER:
+    external: true
+  DB_HOST:
+    external: true
+  DB_PORT:
+    external: true
+  DB_PASSWORD:
+    external: true
+  DB_NAME:
+    external: true
+  SHARED_SECRET:
+    external: true
+
+volumes:
+  data:
+
+networks:
+  default:
+    driver: overlay

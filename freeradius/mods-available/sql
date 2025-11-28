@@ -1,0 +1,52 @@
+sql {
+
+	dialect = "postgresql"
+    driver = "rlm_sql_${dialect}"
+
+	$-INCLUDE ${modconfdir}/sql/main/${driver}
+
+
+    #freeradius doesnt support injecting env vars into these fields.
+    
+
+    server = $ENV{DB_HOST}
+    port = $ENV{DB_PORT}
+    login = $ENV{DB_USER}
+    password = $ENV{DB_PASSWORD}
+    radius_db = $ENV{DB_NAME}
+    query_timeout = 3
+
+    pool {
+
+        start = 0
+        min = 0
+        max = 4
+        spare = 1
+        uses = 0
+        retry_delay = 30
+		lifetime = 0
+  
+    }
+
+
+    group_attribute = "${.:instance}-Group"
+
+    $INCLUDE ${modconfdir}/sql/counter.conf
+
+    logfile = ${logdir}/sqllog.sql
+    client_table = "nas"
+    acct_table1 = "radacct"
+	acct_table2 = "radacct"
+    postauth_table = "radpostauth"
+    authcheck_table = "radcheck"
+    authreply_table = "radreply"
+    groupcheck_table = "radgroupcheck"
+    groupreply_table = "radgroupreply"
+    usergroup_table = "radusergroup"
+    acct_table = "radacct"
+    postauth_table = "radpostauth"
+
+
+    $INCLUDE ${modconfdir}/${.:name}/main/${dialect}/queries.conf
+
+}

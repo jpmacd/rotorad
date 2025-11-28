@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}rotorad{% endblock %}
+{% block main %}
+<style>
+    .login-window {
+        width: 400px;
+        background-color: #c0c0c0;
+        border: 2px outset #fff;
+        padding: 16px;
+        margin: 20px auto;
+    }
+
+    .login-title {
+        background: linear-gradient(to right, #000080, #0000cd);
+        color: #fff;
+        padding: 2px 6px;
+        font-weight: bold;
+        border: 2px outset #fff;
+        margin-bottom: 8px;
+        text-align: center;
+    }
+
+    .login-form {
+        background-color: #c0c0c0;
+        padding: 10px;
+        border: 2px inset #fff;
+    }
+
+    .login-form label {
+        display: block;
+        margin-bottom: 4px;
+        font-weight: bold;
+    }
+
+    .login-form input {
+        width: 100%;
+        padding: 4px;
+        margin-bottom: 8px;
+        border: 2px inset #fff;
+        background-color: #fff;
+    }
+
+    .login-button {
+        display: block;
+        width: 100%;
+        padding: 4px 0;
+        border: 2px outset #fff;
+        background-color: #c0c0c0;
+        text-align: center;
+        cursor: pointer;
+        text-decoration: none;
+        margin-top: 8px;
+    }
+
+    .login-button:active {
+        border: 2px inset #fff;
+    }
+
+    .sso-button {
+        display: block;
+        width: 100%;
+        padding: 4px 0;
+        margin-top: 8px;
+        border: 2px outset #fff;
+        background-color: #c0c0c0;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .sso-button:active {
+        border: 2px inset #fff;
+    }
+
+    .error {
+        background-color: #ff8080;
+        padding: 4px;
+        margin-bottom: 8px;
+        border: 2px inset #fff;
+        text-align: center;
+        font-size: 14px;
+    }
+</style>
+<div class="login-window">
+    <div class="login-title">Login</div>
+    {% if form.errors %}
+    <div class="error">
+        {% for field, errors in form.errors.items %}
+        {% for error in errors %}
+        <p>{{ error }}</p>
+        {% endfor %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    <form method="post" action="{% url 'account_login' %}" class="login-form">
+        {% csrf_token %}
+        <label for="id_login">Username</label>
+        {{ form.login }}
+        <label for="id_password">Password</label>
+        {{ form.password }}
+        <button type="submit" class="login-button">Sign In</button>
+    </form>
+    <a href="{% provider_login_url 'microsoft' %}" class="sso-button">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg" alt="Microsoft"
+            style="vertical-align: middle; width: 24px; margin-right: 4px;">Microsoft SSO
+    </a>
+</div>
+{% endblock %}
