@@ -5,7 +5,7 @@
 !.gitignore
 !README.md
 !mypy.ini
-!DockerFile
+!Dockerfile
 !docker-compose.yml
 !project.toml
 !manage.py
